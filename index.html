@@ -1,0 +1,1533 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#acc5f4">
+<meta name="description" content="我们的旅行护照：把一起去过的城市，一枚一枚盖进回忆里。">
+<title>城市足迹 · 我们的旅行护照</title>
+<style>
+  :root {
+    --paper: #fffdf6;
+    --ink-warm: #433629;
+    --outline: #514437;
+    --orange: #f79645;
+    --orange-deep: #d8792b;
+    --sky: #acc5f4;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--ink-warm);
+    background-color: var(--sky);
+    background-image:
+      linear-gradient(to bottom, rgba(255,255,255,.14), rgba(255,255,255,0) 32%, rgba(255,252,226,.10)),
+      url("assets/background.webp");
+    background-position: center top, center 64%;
+    background-size: 100% 100%, cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.modal-open { overflow: hidden; }
+
+  .city-page {
+    position: fixed;
+    inset: 0;
+    padding: 26px 30px 24px;
+    overflow: hidden;
+  }
+  .city-shell {
+    position: relative;
+    width: 100%;
+    max-width: 1500px;
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+  }
+
+  /* 背景里轻轻飘过的云 */
+  .city-sky {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .city-sky::before {
+    content: "";
+    position: absolute;
+    top: -18%;
+    right: 5%;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,250,213,.55), transparent 66%);
+  }
+  .cloud {
+    position: absolute;
+    left: -220px;
+    width: 150px;
+    height: 42px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.66);
+    box-shadow: 0 10px 24px rgba(120,150,190,.08);
+    opacity: .5;
+    animation: cloudDrift 95s linear infinite;
+  }
+  .cloud::before,
+  .cloud::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: inherit;
+  }
+  .cloud::before { width: 66px; height: 66px; left: 20px; bottom: 6px; }
+  .cloud::after { width: 46px; height: 46px; right: 24px; bottom: 2px; }
+  .cloud-a { top: 14%; animation-duration: 88s; }
+  .cloud-b { top: 35%; animation-duration: 122s; animation-delay: -42s; opacity: .34; }
+  .cloud-c { top: 5%; animation-duration: 150s; animation-delay: -96s; opacity: .26; }
+  @keyframes cloudDrift {
+    to { transform: translateX(calc(100vw + 520px)); }
+  }
+
+  /* 页头 */
+  .city-head {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 10px;
+  }
+  .city-head-copy { min-width: 0; }
+  .city-kicker {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 6px;
+    color: #ad692f;
+    font-size: .66rem;
+    font-weight: 900;
+    letter-spacing: .19em;
+    text-transform: uppercase;
+  }
+  .city-kicker::before {
+    content: "";
+    width: 24px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .city-head h1 {
+    margin: 0;
+    color: #344a31;
+    font-size: clamp(1.55rem, 3vw, 2.1rem);
+    letter-spacing: -.045em;
+    line-height: 1.05;
+  }
+  .city-sub {
+    margin: 7px 0 0;
+    color: #5c6c54;
+    font-size: .86rem;
+    font-weight: 600;
+  }
+  .city-sub b {
+    color: #b46b2d;
+    font-size: 1.08em;
+    font-weight: 900;
+  }
+  .passport-chip {
+    flex: none;
+    display: grid;
+    place-content: center;
+    gap: 1px;
+    width: 114px;
+    height: 114px;
+    border: 2px dashed rgba(191,116,55,.55);
+    border-radius: 50%;
+    background: rgba(255,253,246,.42);
+    box-shadow: inset 0 0 0 6px rgba(255,255,255,.26);
+    color: #ad692f;
+    font-size: .52rem;
+    font-weight: 900;
+    letter-spacing: .15em;
+    line-height: 1.5;
+    text-align: center;
+    text-transform: uppercase;
+    transform: rotate(7deg);
+  }
+  .passport-chip strong { font-size: .92rem; letter-spacing: .01em; }
+  .passport-chip em { font-style: normal; font-size: .49rem; opacity: .78; }
+
+  /* 印章卡片网格 */
+  .city-grid {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(356px, 1fr));
+    gap: 20px;
+    align-content: start;
+    padding: 18px 14px 0 2px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(112,101,72,.32) transparent;
+  }
+  .city-grid::-webkit-scrollbar { width: 8px; }
+  .city-grid::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: rgba(112,101,72,.3);
+    background-clip: content-box;
+  }
+
+  .city-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 164px minmax(0, 1fr);
+    gap: 15px;
+    align-items: center;
+    min-height: 214px;
+    padding: 20px 18px 18px 19px;
+    border: 2px solid rgba(255,255,255,.94);
+    border-radius: 22px 19px 25px 18px;
+    background:
+      radial-gradient(circle at 18% 3%, rgba(255,255,255,.92), transparent 44%),
+      repeating-linear-gradient(0deg, rgba(122,101,68,.026) 0 1px, transparent 1px 5px),
+      var(--paper);
+    box-shadow: 0 8px 0 rgba(88,105,65,.11), 0 20px 38px rgba(54,79,48,.16);
+    color: var(--ink-warm);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    transform: rotate(var(--tilt, -1deg));
+    transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease;
+    animation: cityIn .55s cubic-bezier(.2,.8,.2,1) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  .city-card:nth-child(3n+1) { --tilt: -1.1deg; }
+  .city-card:nth-child(3n+2) { --tilt: .85deg; }
+  .city-card:nth-child(3n)   { --tilt: -.45deg; }
+  .city-card::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1.5px dashed rgba(139,116,82,.24);
+    border-radius: 16px 13px 19px 12px;
+    pointer-events: none;
+  }
+  .city-card:hover {
+    transform: rotate(0deg) translateY(-5px);
+    box-shadow: 0 12px 0 rgba(88,105,65,.13), 0 26px 46px rgba(54,79,48,.21);
+  }
+  .city-card:active { transform: rotate(0deg) translateY(-1px); }
+  .city-card:focus-visible {
+    outline: 2px dashed rgba(247,150,69,.55);
+    outline-offset: 4px;
+  }
+  @keyframes cityIn {
+    from { opacity: 0; translate: 0 18px; }
+    to   { opacity: 1; translate: 0 0; }
+  }
+
+  /* 圆形护照印章 */
+  .city-stamp {
+    position: relative;
+    justify-self: center;
+    width: 164px;
+    height: 164px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 42% 34%, #fffef9 0 52%, #fbf5e8 70%, #f4ebd9 100%);
+    box-shadow: 0 4px 0 rgba(112,90,60,.12), 0 12px 22px rgba(77,64,42,.14);
+    transform: rotate(-6deg);
+    transition: transform .38s cubic-bezier(.2,.8,.2,1);
+    --stamp-ink: #b56a34;
+  }
+  .city-stamp::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1.5px dashed color-mix(in srgb, var(--stamp-ink) 58%, transparent);
+    border-radius: 50%;
+  }
+  .city-stamp::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 1px solid rgba(112,90,60,.22);
+    border-radius: 50%;
+  }
+  .city-card:hover .city-stamp { transform: rotate(-1.5deg) scale(1.025); }
+
+  .city-stamp-photo {
+    position: absolute;
+    inset: 24px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #e6e0d3;
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.94),
+      0 0 0 4px #fffdf6,
+      0 0 0 5px rgba(112,90,60,.18);
+  }
+  .city-stamp-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(.9) contrast(.98) brightness(1.02);
+    transition: filter .35s ease, transform .5s ease;
+  }
+  .city-card:hover .city-stamp-photo img {
+    filter: saturate(1.02) contrast(1) brightness(1.02);
+    transform: scale(1.045);
+  }
+
+  .stamp-arc {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .stamp-arc text {
+    fill: var(--stamp-ink);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 8.2px;
+    font-weight: 900;
+    letter-spacing: 1.15px;
+  }
+
+  /* 橘色次数气泡 */
+  .city-count {
+    position: absolute;
+    top: -12px;
+    right: -10px;
+    z-index: 5;
+    display: flex;
+    align-items: baseline;
+    gap: 1px;
+    padding: 4px 10px 5px;
+    border: 2.5px solid var(--paper);
+    border-radius: 13px 13px 13px 5px;
+    background: linear-gradient(155deg, #ffb55e, #f2873a);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    text-shadow: 0 1px 0 rgba(151,76,19,.35);
+    box-shadow: 0 4px 0 rgba(184,100,33,.30), 0 9px 18px rgba(151,76,19,.22);
+    transform: rotate(6deg);
+    transition: transform .25s ease;
+  }
+  .city-count small {
+    margin-left: 1px;
+    font-size: .54rem;
+    letter-spacing: .02em;
+    opacity: .95;
+  }
+  .city-count::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    bottom: -6px;
+    width: 9px;
+    height: 9px;
+    border-right: 2.5px solid var(--paper);
+    border-bottom: 2.5px solid var(--paper);
+    border-radius: 0 0 3px 0;
+    background: #f38d40;
+    transform: rotate(45deg);
+  }
+  .city-card:hover .city-count { transform: rotate(2deg) scale(1.06); }
+  .city-count.is-once {
+    background: linear-gradient(155deg, #ffe2b8, #ffc485);
+    color: #a45d24;
+    text-shadow: none;
+    box-shadow: 0 4px 0 rgba(184,140,90,.20), 0 8px 14px rgba(151,110,60,.13);
+  }
+  .city-count.is-once::after { background: #ffc485; }
+
+  .city-copy {
+    min-width: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 2px 0;
+  }
+  .city-no {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 1px;
+    color: var(--stamp-ink);
+    font-size: .57rem;
+    font-weight: 900;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+  .city-no::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(122,101,68,.26), transparent);
+  }
+  .city-name {
+    color: #3d3125;
+    font-size: 1.44rem;
+    font-weight: 900;
+    letter-spacing: -.035em;
+    line-height: 1.12;
+  }
+  .city-date {
+    color: #9a8467;
+    font-size: .65rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    line-height: 1.6;
+  }
+  .city-note {
+    margin-top: 3px;
+    color: #6f5d47;
+    font-size: .77rem;
+    font-weight: 600;
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .city-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+  .visit-dots { display: flex; gap: 4px; }
+  .visit-dots i {
+    width: 7px;
+    height: 7px;
+    border: 1.5px dashed rgba(122,101,68,.38);
+    border-radius: 50%;
+  }
+  .visit-dots i.on {
+    border: 0;
+    background: var(--stamp-ink);
+    box-shadow: inset 0 -1px 0 rgba(0,0,0,.18);
+  }
+  .city-open {
+    color: #b46b2d;
+    font-size: .59rem;
+    font-weight: 900;
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+
+  .city-footnote {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 0;
+    padding: 5px 0 1px;
+    color: rgba(65,83,50,.78);
+    font-size: .74rem;
+    font-weight: 800;
+    letter-spacing: .13em;
+    text-align: center;
+  }
+  .city-footnote::before,
+  .city-footnote::after {
+    content: "";
+    width: 34px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(65,83,50,.32));
+  }
+  .city-footnote::after {
+    background: linear-gradient(90deg, rgba(65,83,50,.32), transparent);
+  }
+
+  .empty {
+    grid-column: 1 / -1;
+    padding: 40px 20px;
+    border: 2px dashed rgba(81,68,55,.24);
+    border-radius: 20px;
+    background: rgba(255,253,246,.62);
+    color: #6f5d47;
+    text-align: center;
+  }
+
+  /* 拍立得相册 */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 44px 86px;
+  }
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(36,55,40,.48);
+    backdrop-filter: blur(11px) saturate(1.05);
+    -webkit-backdrop-filter: blur(11px) saturate(1.05);
+  }
+
+  .polaroid {
+    position: relative;
+    z-index: 1;
+    width: min(558px, calc(100vw - 40px));
+    max-height: calc(100dvh - 52px);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 18px 9px;
+    border: 1px solid rgba(255,255,255,.92);
+    border-radius: 7px;
+    background:
+      repeating-linear-gradient(0deg, rgba(136,116,80,.018) 0 1px, transparent 1px 4px),
+      #fffdf7;
+    box-shadow: 0 32px 74px rgba(17,35,21,.42), 0 10px 0 rgba(106,88,58,.20);
+    transform: rotate(-2.2deg);
+    animation: polaroidIn .4s cubic-bezier(.2,.9,.25,1.12) both;
+  }
+  @keyframes polaroidIn {
+    from { opacity: 0; transform: rotate(-5.5deg) scale(.92) translateY(18px); }
+    to   { opacity: 1; transform: rotate(-2.2deg) scale(1) translateY(0); }
+  }
+
+  .polaroid-tape {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    z-index: 6;
+    width: 94px;
+    height: 27px;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.58) 0 6px, rgba(245,211,156,.72) 6px 12px);
+    border-right: 1px dashed rgba(174,136,84,.28);
+    border-left: 1px dashed rgba(174,136,84,.28);
+    opacity: .95;
+    transform: translateX(-50%) rotate(-1.5deg);
+  }
+
+  .polaroid-tag {
+    position: absolute;
+    z-index: 5;
+    padding: 6px 14px 7px;
+    border: 2.5px solid var(--outline);
+    border-radius: 999px 999px 999px 7px;
+    color: var(--outline);
+    font-weight: 900;
+    line-height: 1.15;
+    white-space: nowrap;
+    box-shadow: 0 4px 0 rgba(74,60,43,.18);
+  }
+  .polaroid-tag::after {
+    content: "";
+    position: absolute;
+    left: 15px;
+    bottom: -7px;
+    width: 11px;
+    height: 11px;
+    border-right: 2.5px solid var(--outline);
+    border-bottom: 2.5px solid var(--outline);
+    border-radius: 0 0 3px 0;
+    background: inherit;
+    transform: rotate(45deg);
+  }
+  .polaroid-tag.city {
+    top: -19px;
+    left: 26px;
+    background: #fff2c9;
+    font-size: .94rem;
+    letter-spacing: .02em;
+    transform: rotate(-5deg);
+  }
+  .polaroid-tag.date {
+    top: -14px;
+    right: 34px;
+    background: #ffd39f;
+    font-size: .68rem;
+    letter-spacing: .08em;
+    transform: rotate(4deg);
+  }
+
+  .polaroid-photo {
+    position: relative;
+    flex: none;
+    height: clamp(260px, 52vh, 430px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border: 1px solid rgba(90,74,52,.16);
+    border-radius: 2px;
+    background: #f2ecdf;
+    overflow: hidden;
+  }
+  .polaroid-photo img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border: 4px solid #fff;
+    background: #f8f3e8;
+    box-shadow: 0 5px 18px rgba(36,50,34,.18);
+    user-select: none;
+    -webkit-user-drag: none;
+    opacity: 1;
+    transition: opacity .18s ease, transform .3s ease;
+  }
+  .polaroid-photo img.is-swapping { opacity: 0; transform: scale(.985); }
+
+  .photo-counter {
+    position: absolute;
+    right: 16px;
+    bottom: 15px;
+    z-index: 2;
+    padding: 3px 9px 4px;
+    border: 2px solid rgba(81,68,55,.82);
+    border-radius: 999px;
+    background: rgba(255,253,246,.93);
+    color: #5b4a37;
+    font-size: .61rem;
+    font-weight: 900;
+    letter-spacing: .08em;
+    box-shadow: 0 3px 0 rgba(81,68,55,.16);
+    transform: rotate(-3deg);
+  }
+
+  .polaroid-caption {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 9px 4px;
+    min-height: 92px;
+  }
+  .caption-copy { min-width: 0; flex: 1; }
+  .caption-note {
+    margin: 0;
+    color: #5b4936;
+    font-family: "Kaiti SC", "STKaiti", "KaiTi", "楷体", "Microsoft YaHei", serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.65;
+    letter-spacing: .01em;
+  }
+  .caption-meta {
+    margin: 6px 0 0;
+    color: #9c8569;
+    font-size: .62rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .count-sticker {
+    flex: none;
+    position: relative;
+    display: block;
+    margin-top: 2px;
+    padding: 5px 11px 6px;
+    border: 2.5px solid #fffdf7;
+    border-radius: 13px 13px 13px 5px;
+    background: linear-gradient(155deg, #ffb35d, #f2873a);
+    color: #fff;
+    font-size: .95rem;
+    font-weight: 900;
+    line-height: 1.1;
+    text-shadow: 0 1px 0 rgba(151,76,19,.35);
+    box-shadow: 0 4px 0 rgba(184,100,33,.28), 0 8px 16px rgba(151,76,19,.18);
+    transform: rotate(5deg);
+  }
+  .count-sticker small { margin-left: 1px; font-size: .52rem; }
+  .count-sticker::after {
+    content: "";
+    position: absolute;
+    left: 9px;
+    bottom: -6px;
+    width: 8px;
+    height: 8px;
+    border-right: 2.5px solid #fffdf7;
+    border-bottom: 2.5px solid #fffdf7;
+    border-radius: 0 0 3px 0;
+    background: #f38d40;
+    transform: rotate(45deg);
+  }
+  .count-sticker.is-once {
+    background: linear-gradient(155deg, #ffe2b8, #ffc485);
+    color: #a45d24;
+    text-shadow: none;
+    box-shadow: 0 4px 0 rgba(184,140,90,.18), 0 8px 14px rgba(151,110,60,.12);
+  }
+  .count-sticker.is-once::after { background: #ffc485; }
+
+  .gallery-dots {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    min-height: 10px;
+    padding: 3px 0 5px;
+  }
+  .gallery-dots i {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid rgba(122,101,68,.24);
+    border-radius: 50%;
+    background: rgba(122,101,68,.12);
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .gallery-dots i.active {
+    border-color: #f2914a;
+    background: #f2914a;
+    transform: scale(1.28);
+  }
+
+  .gallery-arrow {
+    position: fixed;
+    top: 50%;
+    z-index: 2;
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    border: 2.5px solid var(--outline);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--outline);
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 6px 0 rgba(81,68,55,.20), 0 14px 24px rgba(27,47,29,.20);
+    transform: translateY(-50%);
+    transition: transform .2s ease, background .2s ease, opacity .2s ease;
+  }
+  .gallery-arrow:hover { background: #fff1c6; transform: translateY(-50%) scale(1.08); }
+  .gallery-arrow:active { transform: translateY(-50%) scale(.98); }
+  .gallery-arrow.prev { left: max(18px, calc(50% - 360px)); }
+  .gallery-arrow.next { right: max(18px, calc(50% - 360px)); }
+  .gallery-arrow:disabled { opacity: 0; cursor: default; pointer-events: none; }
+
+  .modal-close {
+    position: absolute;
+    top: -18px;
+    right: -16px;
+    z-index: 8;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border: 3px solid var(--paper);
+    border-radius: 50%;
+    background: #f2914a;
+    color: #fff;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(164,83,27,.35), 0 10px 20px rgba(30,45,30,.22);
+    transform: rotate(4deg);
+    transition: transform .2s ease, background .2s ease;
+  }
+  .modal-close:hover { background: #e57c32; transform: rotate(0deg) scale(1.06); }
+
+  @media (max-width: 1200px) {
+    .city-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1201px) {
+    .city-grid > .city-card:last-child:nth-child(3n + 1) { grid-column: 2; }
+  }
+  @media (min-width: 821px) and (max-width: 1200px) {
+    .city-grid > .city-card:last-child:nth-child(2n + 1) {
+      grid-column: 1 / -1;
+      width: calc(50% - 10px);
+      justify-self: center;
+    }
+  }
+  @media (max-width: 1100px) {
+    .passport-chip { width: 100px; height: 100px; }
+  }
+  @media (max-width: 820px) {
+    .city-page { padding: 18px 16px; }
+    .passport-chip { display: none; }
+    .city-grid { grid-template-columns: 1fr; gap: 14px; }
+    .city-card {
+      grid-template-columns: 138px minmax(0, 1fr);
+      min-height: 184px;
+      padding: 18px 16px 15px;
+    }
+    .city-stamp { width: 138px; height: 138px; }
+    .city-stamp-photo { inset: 21px; }
+    .stamp-arc text { font-size: 7.2px; letter-spacing: .9px; }
+    .city-name { font-size: 1.32rem; }
+    .polaroid { padding: 14px 14px 7px; }
+    .polaroid-photo { height: clamp(240px, 46vh, 400px); }
+  }
+  @media (max-width: 640px) {
+    .city-page { padding: 15px 13px 14px; }
+    .city-head { margin-bottom: 8px; }
+    .city-head h1 { font-size: 1.45rem; }
+    .city-sub { font-size: .77rem; }
+    .city-kicker { font-size: .58rem; letter-spacing: .14em; }
+    .cloud { display: none; }
+    .city-card {
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: 11px;
+      min-height: 152px;
+      padding: 15px 13px 13px;
+      border-radius: 18px 15px 20px 15px;
+    }
+    .city-stamp { width: 112px; height: 112px; }
+    .city-stamp-photo { inset: 18px; }
+    .stamp-arc text { font-size: 6.4px; letter-spacing: .55px; }
+    .city-name { font-size: 1.16rem; }
+    .city-date { font-size: .58rem; }
+    .city-note { font-size: .7rem; -webkit-line-clamp: 2; }
+    .city-foot { padding-top: 4px; }
+    .city-open { display: none; }
+    .city-footnote { font-size: .64rem; gap: 8px; padding-top: 3px; }
+    .city-footnote::before, .city-footnote::after { width: 22px; }
+    .city-count { top: -9px; right: -6px; font-size: .88rem; padding: 3px 8px 4px; }
+    .city-count small { font-size: .48rem; }
+    .visit-dots i { width: 6px; height: 6px; }
+    .modal { padding: 36px 12px; }
+    .polaroid { width: calc(100vw - 26px); padding: 12px 12px 6px; }
+    .polaroid-photo { height: min(48vh, 350px); padding: 7px; }
+    .polaroid-photo img { border-width: 3px; }
+    .polaroid-tag.city { top: -14px; left: 16px; padding: 4px 11px 5px; font-size: .82rem; }
+    .polaroid-tag.date { top: -10px; right: 56px; padding: 4px 9px 5px; font-size: .58rem; }
+    .polaroid-caption { min-height: 82px; padding: 13px 4px 2px; }
+    .caption-note { font-size: .9rem; }
+    .count-sticker { font-size: .82rem; padding: 4px 9px 5px; }
+    .gallery-arrow { display: none; }
+    .modal-close { width: 40px; height: 40px; top: -14px; right: -10px; font-size: 22px; }
+    .photo-counter { right: 12px; bottom: 11px; }
+  }
+  @media (max-width: 380px) {
+    .polaroid-tape { display: none; }
+  }
+  @media (max-height: 620px) {
+    .polaroid-photo { height: 40vh; }
+    .polaroid-caption { min-height: 72px; padding-top: 10px; }
+    .city-sub { margin-top: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cloud,
+    .city-card,
+    .polaroid { animation: none !important; }
+    .city-card,
+    .city-stamp,
+    .city-stamp-photo img { transition: none !important; }
+  }
+</style>
+</head>
+
+<body>
+  <main class="city-page">
+    <div class="city-shell">
+      <div class="city-sky" aria-hidden="true">
+        <span class="cloud cloud-a"></span>
+        <span class="cloud cloud-b"></span>
+        <span class="cloud cloud-c"></span>
+      </div>
+
+      <header class="city-head">
+        <div class="city-head-copy">
+          <p class="city-kicker">OUR TRAVEL PASSPORT</p>
+          <h1>城市足迹</h1>
+          <p class="city-sub">去过 <b id="cityCount">0</b> 座城市，一起出发了 <b id="tripCount">0</b> 次。</p>
+        </div>
+        <div class="passport-chip" aria-hidden="true">
+          <span>PASSPORT</span>
+          <strong>2025—2026</strong>
+          <em>WITH LOVE</em>
+        </div>
+      </header>
+
+      <div id="cityGrid" class="city-grid"></div>
+      <p class="city-footnote">下一站，还是和你一起。</p>
+    </div>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <button class="gallery-arrow prev" type="button" id="galleryPrev" aria-label="上一张">‹</button>
+    <button class="gallery-arrow next" type="button" id="galleryNext" aria-label="下一张">›</button>
+
+    <div class="polaroid" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <span class="polaroid-tape" aria-hidden="true"></span>
+      <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
+      <div class="polaroid-tag city" id="modalTitle">城市</div>
+      <div class="polaroid-tag date" id="modalMeta">2025.10</div>
+
+      <div class="polaroid-photo" id="galleryStage">
+        <img id="galleryImg" src="" alt="">
+        <span class="photo-counter" id="photoCounter" aria-live="polite"></span>
+      </div>
+
+      <div class="polaroid-caption">
+        <div class="caption-copy">
+          <p class="caption-note" id="modalStory"></p>
+          <p class="caption-meta" id="modalCaption"></p>
+        </div>
+        <span class="count-sticker" id="modalCount"></span>
+      </div>
+      <div class="gallery-dots" id="galleryDots"></div>
+    </div>
+  </div>
+
+<script>
+/* =========================================================
+   城市数据：改这里就够了
+   - count: 0 = 自动推算次数（相隔 7 天以内的照片算同一次）；想手动改就写 2
+   - note / en / ink 都可以自由编辑
+   - photos 里每一项是 { src, date }
+   ========================================================= */
+const cities = [
+  {
+    "name": "贵州",
+    "en": "GUIZHOU",
+    "ink": "#5e8a50",
+    "count": 0,
+    "note": "山里的晚霞，还有一路吹过来的风。",
+    "photos": [
+      {
+        "src": "assets/photos/guizhou-1.webp",
+        "date": "2025.10.04"
+      },
+      {
+        "src": "assets/photos/guizhou-2.webp",
+        "date": "2025.10.05"
+      },
+      {
+        "src": "assets/photos/guizhou-3.webp",
+        "date": "2025.10.05"
+      }
+    ]
+  },
+  {
+    "name": "莫斯科",
+    "en": "MOSCOW",
+    "ink": "#7d9e5b",
+    "count": 0,
+    "note": "红场的圣诞市集，冷得鼻尖发红，但灯很亮。",
+    "photos": [
+      {
+        "src": "assets/photos/moscow-1.webp",
+        "date": "2026.11.27"
+      },
+      {
+        "src": "assets/photos/moscow-2.webp",
+        "date": "2026.11.27"
+      },
+      {
+        "src": "assets/photos/moscow-3.webp",
+        "date": "2026.11.27"
+      }
+    ]
+  },
+  {
+    "name": "摩尔曼斯克",
+    "en": "MURMANSK",
+    "ink": "#5c7fa4",
+    "count": 0,
+    "note": "极夜的雪原上，等到了天边那一点橘色。",
+    "photos": [
+      {
+        "src": "assets/photos/murmansk-1.webp",
+        "date": "2025.12.29"
+      },
+      {
+        "src": "assets/photos/murmansk-2.webp",
+        "date": "2025.12.30"
+      },
+      {
+        "src": "assets/photos/murmansk-3.webp",
+        "date": "2025.12.30"
+      },
+      {
+        "src": "assets/photos/murmansk-4.webp",
+        "date": "2025.12.30"
+      }
+    ]
+  },
+  {
+    "name": "圣彼得堡",
+    "en": "ST PETERSBURG",
+    "ink": "#74719a",
+    "count": 0,
+    "note": "跨年的灯还亮着，我们在雪里走了很久。",
+    "photos": [
+      {
+        "src": "assets/photos/stpetersburg-1.webp",
+        "date": "2026.01.01"
+      },
+      {
+        "src": "assets/photos/stpetersburg-2.webp",
+        "date": "2026.01.01"
+      },
+      {
+        "src": "assets/photos/stpetersburg-3.webp",
+        "date": "2026.01.01"
+      }
+    ]
+  },
+  {
+    "name": "苏州",
+    "en": "SUZHOU",
+    "ink": "#E47D18",
+    "count": 0,
+    "note": "1月在虎丘湿地看黑天鹅带娃，6月在周庄解锁了限定版旗袍皮肤。",
+    "cover": "assets/covers/suzhou-6.webp",
+    "photos": [
+      {
+        "src": "assets/photos/suzhou-1.webp",
+        "date": "2026.01.18"
+      },
+      {
+        "src": "assets/photos/suzhou-2.webp",
+        "date": "2026.01.18"
+      },
+      {
+        "src": "assets/photos/suzhou-3.webp",
+        "date": "2026.01.18"
+      },
+      {
+        "src": "assets/photos/suzhou-4.webp",
+        "date": "2026.06.06"
+      },
+      {
+        "src": "assets/photos/suzhou-5.webp",
+        "date": "2026.06.06"
+      },
+      {
+        "src": "assets/photos/suzhou-6.webp",
+        "date": "2026.06.06"
+      }
+    ]
+  },
+  {
+    "name": "景德镇",
+    "en": "JINGDEZHEN",
+    "ink": "#b56a3c",
+    "count": 0,
+    "note": "4月，在景德镇画了一整天的瓷。",
+    "photos": [
+      {
+        "src": "assets/photos/jingdezhen-1.webp",
+        "date": "2026.04.06"
+      },
+      {
+        "src": "assets/photos/jingdezhen-2.webp",
+        "date": "2026.04.06"
+      },
+      {
+        "src": "assets/photos/jingdezhen-3.webp",
+        "date": "2026.04"
+      },
+      {
+        "src": "assets/photos/jingdezhen-4.webp",
+        "date": "2026.04"
+      }
+    ]
+  },
+  {
+    "name": "南京",
+    "en": "NANJING",
+    "ink": "#C3C511",
+    "count": 0,
+    "note": "春天和初冬，各去了一次南京。",
+    "photos": [
+      {
+        "src": "assets/photos/nanjing-1.webp",
+        "date": "2026.04.25"
+      },
+      {
+        "src": "assets/photos/nanjing-2.webp",
+        "date": "2026.04.26"
+      },
+      {
+        "src": "assets/photos/nanjing-3.webp",
+        "date": "2026.04.26"
+      },
+      {
+        "src": "assets/photos/nanjing-4.webp",
+        "date": "2026.11.21"
+      },
+      {
+        "src": "assets/photos/nanjing-5.webp",
+        "date": "2026.11.22"
+      },
+      {
+        "src": "assets/photos/nanjing-6.webp",
+        "date": "2026.11.22"
+      },
+      {
+        "src": "assets/photos/nanjing-7.webp",
+        "date": "2026.11.22"
+      }
+    ]
+  },
+  {
+    "name": "富国岛",
+    "en": "PHU QUOC",
+    "ink": "#46CEBD",
+    "count": 0,
+    "note": "海风、早餐和落日，晒黑也开心。",
+    "photos": [
+      {
+        "src": "assets/photos/phuquoc-1.webp",
+        "date": "2026.06.19"
+      },
+      {
+        "src": "assets/photos/phuquoc-2.webp",
+        "date": "2026.06.19"
+      },
+      {
+        "src": "assets/photos/phuquoc-3.webp",
+        "date": "2026.06.20"
+      },
+      {
+        "src": "assets/photos/phuquoc-4.webp",
+        "date": "2026.06.20"
+      }
+    ]
+  },
+  {
+    "name": "无锡",
+    "en": "WUXI",
+    "ink": "#3fa6b2",
+    "count": 0,
+    "note": "周末去滑个雪，两个笨拙的新手也很快乐。",
+    "photos": [
+      {
+        "src": "assets/photos/wuxi-1.webp",
+        "date": "2026.08.31"
+      },
+      {
+        "src": "assets/photos/wuxi-2.webp",
+        "date": "2026.08.31"
+      },
+      {
+        "src": "assets/photos/wuxi-5.webp",
+        "date": "2026.08.31"
+      },
+      {
+        "src": "assets/photos/wuxi-6.webp",
+        "date": "2026.08.31"
+      }
+    ]
+  },
+  {
+    "name": "西安",
+    "en": "XIAN",
+    "ink": "#c8922e",
+    "count": 0,
+    "note": "带着两只皮卡丘逛长安城，还吃了热腾腾的包子和烤盐筋。",
+    "photos": [
+      {
+        "src": "assets/photos/xian-1.webp",
+        "date": "2026.09.27"
+      },
+      {
+        "src": "assets/photos/xian-2.webp",
+        "date": "2026.09.27"
+      },
+      {
+        "src": "assets/photos/xian-3.webp",
+        "date": "2026.09.27"
+      },
+      {
+        "src": "assets/photos/xian-4.webp",
+        "date": "2026.09.27"
+      },
+      {
+        "src": "assets/photos/xian-5.webp",
+        "date": "2026.09.27"
+      }
+    ]
+  },
+  {
+    "name": "维也纳",
+    "en": "WIEN",
+    "ink": "#b85ca5",
+    "count": 0,
+    "note": "在维也纳的秋天，逛宫殿、草地，听一次金色大厅的交响乐。",
+    "photos": [
+      {
+        "src": "assets/photos/wien-1.webp",
+        "date": "2026.09.29"
+      },
+      {
+        "src": "assets/photos/wien-2.webp",
+        "date": "2026.09.29"
+      },
+      {
+        "src": "assets/photos/wien-4.webp",
+        "date": "2026.09.30"
+      },
+      {
+        "src": "assets/photos/wien-5.webp",
+        "date": "2026.09.30"
+      },
+      {
+        "src": "assets/photos/wien-6.webp",
+        "date": "2026.09.30"
+      }
+    ]
+  },
+  {
+    "name": "戈绍",
+    "en": "GOSAU",
+    "ink": "#2b95b8",
+    "count": 0,
+    "note": "戈绍的湖和山，像一张明信片。",
+    "photos": [
+      {
+        "src": "assets/photos/gosau-1.webp",
+        "date": "2026.10.01"
+      },
+      {
+        "src": "assets/photos/gosau-2.webp",
+        "date": "2026.10.01"
+      },
+      {
+        "src": "assets/photos/gosau-3.webp",
+        "date": "2026.10.01"
+      }
+    ]
+  },
+  {
+    "name": "布拉格",
+    "en": "PRAGUE",
+    "ink": "#c05235",
+    "count": 0,
+    "note": "布拉格的老城广场、钟楼，还有随处可见的烟囱卷。",
+    "cover": "assets/covers/prague-3.webp",
+    "photos": [
+      {
+        "src": "assets/photos/prague-1.webp",
+        "date": "2026.10"
+      },
+      {
+        "src": "assets/photos/prague-2.webp",
+        "date": "2026.10"
+      },
+      {
+        "src": "assets/photos/prague-3.webp",
+        "date": "2026.10"
+      },
+      {
+        "src": "assets/photos/prague-4.webp",
+        "date": "2026.10"
+      },
+      {
+        "src": "assets/photos/prague-5.webp",
+        "date": "2026.10"
+      }
+    ]
+  },
+  {
+    "name": "布达佩斯",
+    "en": "BUDAPEST",
+    "ink": "#cc74a2",
+    "count": 0,
+    "note": "多瑙河边的日落，和清晨的渔人堡。",
+    "photos": [
+      {
+        "src": "assets/photos/pudapest-1.webp",
+        "date": "2026.10.13"
+      },
+      {
+        "src": "assets/photos/pudapest-2.webp",
+        "date": "2026.10.13"
+      },
+      {
+        "src": "assets/photos/pudapest-3.webp",
+        "date": "2026.10.13"
+      },
+      {
+        "src": "assets/photos/pudapest-4.webp",
+        "date": "2026.10.13"
+      }
+    ]
+  }
+];
+
+const PLACEHOLDER = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">
+  <rect width="100%" height="100%" fill="#efe8d9"/>
+  <text x="50%" y="50%" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#9a8467">照片待补</text>
+</svg>`);
+
+function escapeHtml(str = "") {
+  return String(str).replace(/[&<>"']/g, s => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[s]));
+}
+function formatStory(text = "") {
+  return escapeHtml(text).replace(/\n/g, "<br>");
+}
+
+/* 次数：优先用手动 count，否则把相隔 7 天以内的照片算作同一次旅行 */
+function tripDay(date) {
+  const parts = String(date || "").split(".").map(Number);
+  if (!parts[0] || !parts[1]) return NaN;
+  return Date.UTC(parts[0], parts[1] - 1, parts[2] || 1);
+}
+function visitCount(city) {
+  const manual = Number(city.count);
+  if (Number.isFinite(manual) && manual > 0) return Math.round(manual);
+  const days = [...new Set(city.photos.map(p => tripDay(p.date)).filter(Number.isFinite))]
+    .sort((a, b) => a - b);
+  if (!days.length) return 1;
+  let trips = 0;
+  let previous = null;
+  for (const day of days) {
+    if (previous === null || day - previous > 7 * 86400000) trips += 1;
+    previous = day;
+  }
+  return Math.max(1, trips);
+}
+
+/* 日期范围：2025.12 / 2026.06 — 08 / 2025.10 — 2026.10 */
+function dateRange(city) {
+  const dates = city.photos.map(p => p.date).filter(Boolean).sort();
+  if (!dates.length) return "一起走过";
+  const a = dates[0].split(".");
+  const b = dates[dates.length - 1].split(".");
+  if (a[0] === b[0] && a[1] === b[1]) return `${a[0]}.${a[1]}`;
+  if (a[0] === b[0]) return `${a[0]}.${a[1]} — ${b[1]}`;
+  return `${a[0]}.${a[1]} — ${b[0]}.${b[1]}`;
+}
+
+/* 卡片用 480px 的小图，点开再加载 1100px 大图 */
+function coverSrc(src) {
+  return String(src).replace("/photos/", "/covers/");
+}
+
+function stampArcSvg(index, topText, bottomText) {
+  return `
+    <svg class="stamp-arc" viewBox="0 0 168 168" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="stamp-top-${index}" d="M 14 84 A 70 70 0 0 1 154 84"></path>
+        <path id="stamp-bottom-${index}" d="M 14 84 A 70 70 0 0 0 154 84"></path>
+      </defs>
+      <text><textPath href="#stamp-top-${index}" startOffset="50%" text-anchor="middle">${topText}</textPath></text>
+      <text><textPath href="#stamp-bottom-${index}" startOffset="50%" text-anchor="middle">${bottomText}</textPath></text>
+    </svg>`;
+}
+
+const cityGrid = document.getElementById("cityGrid");
+let lastPointer = false;
+cityGrid.addEventListener("pointerdown", () => { lastPointer = true; }, { passive: true });
+cityGrid.addEventListener("keydown", () => { lastPointer = false; });
+
+function renderCities() {
+  const totalTrips = cities.reduce((sum, city) => sum + visitCount(city), 0);
+  document.getElementById("cityCount").textContent = cities.length;
+  document.getElementById("tripCount").textContent = totalTrips;
+
+  if (!cities.length) {
+    cityGrid.innerHTML = '<p class="empty">还没有城市记录。</p>';
+    return;
+  }
+
+  cityGrid.innerHTML = cities.map((city, i) => {
+    const count = visitCount(city);
+    const firstPhoto = city.photos[0];
+    const coverPath = city.cover || (firstPhoto ? coverSrc(firstPhoto.src) : "");
+    const dots = Array.from({ length: 5 }, (_, k) => `<i class="${k < count ? "on" : ""}"></i>`).join("");
+    const topArc = `${escapeHtml(city.name)} · ${escapeHtml(String(city.en || "TRAVEL").toUpperCase())}`;
+    const bottomArc = count > 1 ? `VISITED × ${count}` : "VISITED ONCE";
+    const ink = escapeHtml(city.ink || "#b56a34");
+    const img = coverPath
+      ? `<img src="${escapeHtml(coverPath)}" data-fallback="${escapeHtml(firstPhoto ? firstPhoto.src : coverPath)}" alt="${escapeHtml(city.name)}" loading="eager" fetchpriority="low" decoding="async"
+             onerror="this.onerror=null;this.src=this.dataset.fallback||window.__PLACEHOLDER">`
+      : `<img src="${PLACEHOLDER}" alt="${escapeHtml(city.name)}">`;
+
+    return `
+      <button class="city-card" type="button" data-index="${i}"
+              style="--stamp-ink:${ink};--i:${i}"
+              aria-label="查看${escapeHtml(city.name)}的旅行印章，去了 ${count} 次">
+        <span class="city-count${count === 1 ? " is-once" : ""}">×${count}<small>次</small></span>
+        <span class="city-stamp">
+          <span class="city-stamp-photo">${img}</span>
+          ${stampArcSvg(i, topArc, bottomArc)}
+        </span>
+        <span class="city-copy">
+          <span class="city-no">STAMP ${String(i + 1).padStart(2, "0")}</span>
+          <strong class="city-name">${escapeHtml(city.name)}</strong>
+          <span class="city-date">${escapeHtml(dateRange(city))}</span>
+          <span class="city-note">${formatStory(city.note || "这一站的故事，还在慢慢写。")}</span>
+          <span class="city-foot">
+            <span class="visit-dots" aria-hidden="true">${dots}</span>
+            <span class="city-open">${city.photos.length} 张照片 · 翻开 ↗</span>
+          </span>
+        </span>
+      </button>
+    `;
+  }).join("");
+
+  cityGrid.querySelectorAll(".city-card").forEach(el => {
+    const city = cities[Number(el.dataset.index)];
+    el.addEventListener("click", () => {
+      const restoreFocus = !lastPointer;
+      lastPointer = false;
+      openGallery(city, el, restoreFocus);
+    });
+  });
+}
+
+/* ============ 拍立得相册 ============ */
+const modal = document.getElementById("modal");
+const galleryImg = document.getElementById("galleryImg");
+const galleryPrev = document.getElementById("galleryPrev");
+const galleryNext = document.getElementById("galleryNext");
+const galleryDots = document.getElementById("galleryDots");
+const galleryStage = document.getElementById("galleryStage");
+const photoCounter = document.getElementById("photoCounter");
+const modalMeta = document.getElementById("modalMeta");
+const modalTitle = document.getElementById("modalTitle");
+const modalStory = document.getElementById("modalStory");
+const modalCaption = document.getElementById("modalCaption");
+const modalCount = document.getElementById("modalCount");
+const modalCloseBtn = modal.querySelector(".modal-close");
+
+const gallery = { photos: [], index: 0, trigger: null, restoreFocus: false };
+
+function openGallery(city, trigger, restoreFocus = false) {
+  if (!city.photos.length) return;
+  gallery.photos = city.photos;
+  gallery.index = 0;
+  gallery.trigger = trigger || null;
+  gallery.restoreFocus = restoreFocus;
+
+  const count = visitCount(city);
+  modalTitle.textContent = city.name || "未命名城市";
+  modalCount.className = "count-sticker" + (count === 1 ? " is-once" : "");
+  modalCount.innerHTML = `×${count}<small>次</small>`;
+  modalStory.textContent = city.note || "这一站的故事，还在慢慢写。";
+  modalCaption.textContent = `${dateRange(city)} · 记录了 ${city.photos.length} 张照片`;
+
+  renderGallery();
+  modal.hidden = false;
+  document.body.classList.add("modal-open");
+  requestAnimationFrame(() => modalCloseBtn.focus({ preventScroll: true }));
+}
+
+function renderGallery() {
+  const list = gallery.photos;
+  const n = list.length;
+  if (!n) return;
+  const idx = ((gallery.index % n) + n) % n;
+  gallery.index = idx;
+  const photo = list[idx];
+
+  modalMeta.textContent = photo.date || "一起走过";
+  photoCounter.textContent = `${idx + 1} / ${n}`;
+  galleryImg.alt = `${modalTitle.textContent || "城市"} · 第 ${idx + 1} 张`;
+
+  galleryImg.classList.add("is-swapping");
+  galleryImg.dataset.tried = "";
+  galleryImg.onload = () => galleryImg.classList.remove("is-swapping");
+  galleryImg.onerror = () => {
+    if (galleryImg.dataset.tried === "1") {
+      galleryImg.onerror = null;
+      galleryImg.src = PLACEHOLDER;
+      galleryImg.classList.remove("is-swapping");
+      return;
+    }
+    galleryImg.dataset.tried = "1";
+    galleryImg.src = photo.src;
+  };
+  galleryImg.src = photo.src;
+
+  galleryPrev.disabled = n <= 1;
+  galleryNext.disabled = n <= 1;
+  galleryDots.innerHTML = n > 1
+    ? list.map((_, i) => `<i class="${i === idx ? "active" : ""}"></i>`).join("")
+    : "";
+
+  if (n > 1) {
+    [1, -1].forEach(step => {
+      const preload = new Image();
+      preload.src = list[(idx + step + n) % n].src;
+    });
+  }
+}
+
+function stepGallery(dir) {
+  if (gallery.photos.length <= 1) return;
+  gallery.index += dir;
+  renderGallery();
+}
+
+galleryPrev.addEventListener("click", () => stepGallery(-1));
+galleryNext.addEventListener("click", () => stepGallery(1));
+
+document.addEventListener("keydown", e => {
+  if (modal.hidden) return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); stepGallery(-1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); stepGallery(1); }
+  if (e.key === "Escape") { gallery.restoreFocus = true; closeModal(); }
+});
+
+let touchStartX = null;
+
+galleryStage.addEventListener("touchstart", e => {
+  if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+}, { passive: true });
+
+galleryStage.addEventListener("touchend", e => {
+  if (touchStartX === null) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  touchStartX = null;
+  if (Math.abs(dx) < 40) return;
+  stepGallery(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+function closeModal() {
+  modal.hidden = true;
+  document.body.classList.remove("modal-open");
+  if (gallery.restoreFocus && gallery.trigger && typeof gallery.trigger.focus === "function") {
+    gallery.trigger.focus({ preventScroll: true });
+  }
+}
+modal.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", closeModal));
+
+window.__PLACEHOLDER = PLACEHOLDER;
+renderCities();
+</script>
+</body>
+</html>
